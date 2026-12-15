@@ -1,0 +1,44 @@
+name: Telegram Test
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  telegram:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send test message
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error
+
+          token = os.environ["BOT_TOKEN"]
+          chat = os.environ["CHAT_ID"]
+
+          data = json.dumps({
+              "chat_id": chat,
+              "text": "🟢 Планинг\nTelegram успешно подключен.\nТестовое уведомление."
+          }).encode("utf-8")
+
+          req = urllib.request.Request(
+              f"https://api.telegram.org/bot{token}/sendMessage",
+              data=data,
+              headers={"Content-Type": "application/json"}
+          )
+
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  result = json.load(r)
+              assert result["ok"]
+              print("Message ID:", result["result"]["message_id"])
+          except urllib.error.HTTPError as e:
+              print("Telegram HTTP error:", e.code)
+              raise SystemExit(1)
+          except Exception:
+              raise SystemExit("Ошибка отправки Telegram")
+          PY
