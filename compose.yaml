@@ -1,0 +1,31 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      PRAVO_DOMAIN: ${PRAVO_DOMAIN:?Set PRAVO_DOMAIN in .env}
+      PRAVO_INITIAL_PASSWORD: ${PRAVO_INITIAL_PASSWORD:?Set a unique password in .env}
+      PRAVO_BIND: 0.0.0.0
+      PRAVO_DATA: /data
+    volumes:
+      - registry:/data
+    networks: [private]
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      PRAVO_DOMAIN: ${PRAVO_DOMAIN:?Set PRAVO_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - caddy_config:/config
+    networks: [private]
+volumes:
+  registry:
+  certs:
+  caddy_config:
+networks:
+  private:
