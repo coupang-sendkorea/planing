@@ -1,0 +1,41 @@
+name: Planing — Telegram
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Operation
+        type: choice
+        options: [test, sync]
+        required: true
+        default: test
+      payload:
+        description: Encrypted schedule (supplied by Planing)
+        type: string
+        required: false
+        default: ''
+  schedule:
+    - cron: '0,20 2,4,14 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: planing-notify-main
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'coupang-sendkorea/planing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout trusted branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Synchronize or send reminders
+        env:
+          MODE: ${{ inputs.mode || 'scheduled' }}
+          PAYLOAD: ${{ inputs.payload || '' }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PLANING_NOTIFY_KEY: ${{ secrets.PLANING_NOTIFY_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node notify-worker.cjs
