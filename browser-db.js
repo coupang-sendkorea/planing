@@ -29,5 +29,5 @@ const BrowserDB=(()=>{
  function api(path,b){const run=queue.then(()=>call(path,b));queue=run.catch(()=>{});return run}
  function snapshot(before=false){if(!data)throw Error('Войдите в реестр.');if(before&&!data.beforeCleanup)throw Error('Копии до очистки ещё нет.');return {version:2,state:structuredClone(before?data.beforeCleanup:data.state)}}
  async function encryptedBackup(){if(!record)throw Error('Войдите в реестр.');return new Blob([enc.encode(JSON.stringify({version:1,rev:record.rev,salt:[...record.salt],iv:[...record.iv]})+'\n'),record.cipher],{type:'application/octet-stream'})}
- return {api,first,snapshot,encryptedBackup,lock,usage};
+ return {api,first,snapshot,encryptedBackup,lock,usage,normalize};
 })();
