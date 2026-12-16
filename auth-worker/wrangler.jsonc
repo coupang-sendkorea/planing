@@ -1,0 +1,25 @@
+{
+  "name": "planing-auth",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": {
+    "enabled": false
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "LOGIN_GUARD",
+        "class_name": "LoginGuard"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "LoginGuard"
+      ]
+    }
+  ]
+}
