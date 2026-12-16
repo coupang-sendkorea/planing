@@ -1,0 +1,11 @@
+'use strict';
+(()=>{const shell=document.querySelector('#shell'),menu=document.querySelector('#mobileMenu'),backdrop=document.querySelector('#mobileBackdrop'),close=document.querySelector('#mobileClose'),content=document.querySelector('#content'),media=matchMedia('(max-width:760px)');
+function setMenu(open){open=!!open&&media.matches&&!shell.hidden;shell.classList.toggle('mobile-menu-open',open);menu.setAttribute('aria-expanded',String(open));if(open)close.focus()}
+menu.addEventListener('click',()=>setMenu(!shell.classList.contains('mobile-menu-open')));backdrop.addEventListener('click',()=>{setMenu(false);menu.focus()});close.addEventListener('click',()=>{setMenu(false);menu.focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&shell.classList.contains('mobile-menu-open')){setMenu(false);menu.focus()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b||!media.matches)return;setMenu(false);window.scrollTo(0,0)});
+media.addEventListener?.('change',()=>setMenu(false));
+function cards(){for(const table of content.querySelectorAll('.table-wrap:not(#taskTable) table')){if(table.classList.contains('mobile-card-table'))continue;const cols=[...table.querySelectorAll('thead th')].map(t=>t.textContent.trim());if(!cols.length)continue;for(const row of table.querySelectorAll('tbody tr')){if(row.cells.length!==cols.length)continue;[...row.cells].forEach((cell,i)=>{cell.dataset.label=cols[i];if(cols[i]==='Действия'||cols[i]==='Наименование'||cols[i]==='Дело'||i===0&&cols[i]==='ФИО клиента')cell.classList.add('mobile-wide-cell')})}table.classList.add('mobile-card-table')}
+for(const b of content.querySelectorAll('button[data-action^="edit-"],button[data-action^="delete-"]')){if(b.textContent.trim()==='✎'){b.setAttribute('aria-label','Редактировать');b.title='Редактировать'}else if(b.textContent.trim()==='×'){b.setAttribute('aria-label','Удалить');b.title='Удалить'}}}
+new MutationObserver(cards).observe(content,{childList:true,subtree:true});cards();
+})();
